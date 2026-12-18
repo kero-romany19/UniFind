@@ -45,6 +45,21 @@
                     <span> Contact the university's lost and found office with proof of ownership. Some identifying details are kept private on purpose.</span>
                 }
             </div>
+            @if (!Model.IsLost && !isAdmin && Model.Status == "WaitingForOwner")
+            {
+                <div class="claim-box">
+                    <h2>Is this yours?</h2>
+                    <button type="button" class="btn btn-primary" data-toggle-target="#claimForm">This item is mine</button>
+
+                    <form asp-controller="Claims" asp-action="Create" method="post" id="claimForm" data-once hidden class="mt-3">
+                        <input type="hidden" name="foundItemId" value="@Model.Id" />
+                        <label for="message" class="form-label">Describe something only the owner would know</label>
+                        <textarea id="message" name="message" class="form-control" rows="3" maxlength="500" required data-counter></textarea>
+                        <small class="char-counter text-muted"></small>
+                        <div><button type="submit" class="btn btn-primary mt-2">Send claim</button></div>
+                    </form>
+                </div>
+            }
 
             @if (isAdmin)
             {

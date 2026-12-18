@@ -1,0 +1,37 @@
+﻿@model IEnumerable<ItemClaim>
+@{
+    ViewData["Title"] = "Claims";
+}
+<div class="container py-4">
+    <div class="page-head">
+        <div><h1>Claims</h1><p class="page-sub">Students who say a found item is theirs. Check their details, then mark the item as Returned.</p></div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state"><h2>No claims yet</h2></div>
+    }
+    else
+    {
+        <div class="table-card">
+            <div class="table-responsive">
+                <table class="table uf-table align-middle mb-0">
+                    <thead><tr><th>Item</th><th>Claimed by</th><th>Message</th><th>Date</th></tr></thead>
+                    <tbody>
+                        @foreach (var c in Model)
+                        {
+                            <tr>
+                                <td class="fw-semibold">
+                                    <a asp-controller="FoundItems" asp-action="Details" asp-route-id="@c.FoundItemId">@c.FoundItem?.Title</a>
+                                </td>
+                                <td>@c.User?.FullName<div class="text-muted small">@c.User?.Email</div></td>
+                                <td style="max-width:360px">@c.Message</td>
+                                <td>@c.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

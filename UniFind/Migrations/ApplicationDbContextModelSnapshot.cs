@@ -292,6 +292,38 @@ namespace UniFind.Migrations
                     b.ToTable("FoundItems");
                 });
 
+            modelBuilder.Entity("UniFind.Models.ItemClaim", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("FoundItemId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FoundItemId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("ItemClaims");
+                });
+
             modelBuilder.Entity("UniFind.Models.ItemReport", b =>
                 {
                     b.Property<int>("Id")
@@ -464,6 +496,25 @@ namespace UniFind.Migrations
                         .IsRequired();
 
                     b.Navigation("Category");
+                });
+
+            modelBuilder.Entity("UniFind.Models.ItemClaim", b =>
+                {
+                    b.HasOne("UniFind.Models.FoundItem", "FoundItem")
+                        .WithMany()
+                        .HasForeignKey("FoundItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("UniFind.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("FoundItem");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("UniFind.Models.ItemReport", b =>

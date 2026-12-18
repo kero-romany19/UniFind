@@ -1076,3 +1076,13 @@ a.stat:hover {
         scroll-behavior: auto !important;
     }
 }
+.claim-box {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+}
+
+    .claim-box h2 {
+        font-size: 1.1rem;
+        margin-bottom: .75rem;
+    }

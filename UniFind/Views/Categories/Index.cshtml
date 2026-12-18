@@ -1,0 +1,33 @@
+﻿@model IEnumerable<Category>
+@{
+    ViewData["Title"] = "Categories";
+}
+<div class="container py-4">
+    <div class="page-head">
+        <div><h1>Categories</h1><p class="page-sub">Groups used to organise items and reports.</p></div>
+        <a asp-action="Create" class="btn btn-primary">Add category</a>
+    </div>
+
+    <div class="table-card">
+        <div class="table-responsive">
+            <table class="table uf-table align-middle mb-0">
+                <thead><tr><th>Name</th><th>Description</th><th class="text-center">In use</th><th class="text-end">Actions</th></tr></thead>
+                <tbody>
+                    @foreach (var c in Model)
+                    {
+                        var used = c.LostItems.Count + c.FoundItems.Count + c.ItemReports.Count;
+                        <tr>
+                            <td class="fw-semibold">@c.Name</td>
+                            <td class="text-muted">@c.Description</td>
+                            <td class="text-center">@used</td>
+                            <td class="text-end">
+                                <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                                <a asp-action="Delete" asp-route-id="@c.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,45 @@
+﻿@model UniFind.ViewModels.DashboardViewModel
+@{ ViewData["Title"] = "Admin dashboard"; }
+<div class="container py-4">
+    <div class="page-head">
+        <div>
+            <h1>Admin dashboard</h1>
+            <p class="page-sub">Welcome back. Here is what needs your attention.</p>
+        </div>
+    </div>
+
+    <div class="stat-grid">
+        <a asp-controller="ItemReports" asp-action="Manage" asp-route-status="Pending" class="stat stat-attn">
+            <span class="stat-num">@Model.PendingReports</span>
+            <span class="stat-label">Reports waiting for review</span>
+        </a>
+        <a asp-controller="LostItems" asp-action="Index" class="stat"><span class="stat-num">@Model.LostCount</span><span class="stat-label">Published lost items</span></a>
+        <a asp-controller="FoundItems" asp-action="Index" class="stat"><span class="stat-num">@Model.FoundCount</span><span class="stat-label">Published found items</span></a>
+        <div class="stat"><span class="stat-num">@Model.ReturnedCount</span><span class="stat-label">Items returned to owners</span></div>
+        <a asp-controller="Categories" asp-action="Index" class="stat"><span class="stat-num">@Model.CategoryCount</span><span class="stat-label">Categories</span></a>
+        <div class="stat"><span class="stat-num">@Model.UserCount</span><span class="stat-label">Registered accounts</span></div>
+    </div>
+
+    <h2 class="section-title mt-5">Manage</h2>
+    <div class="action-row">
+        <a asp-controller="ItemReports" asp-action="Manage" asp-route-status="Pending" class="btn btn-primary">Review pending reports</a>
+        <a asp-controller="LostItems" asp-action="Create" class="btn btn-outline-secondary">Add lost item</a>
+        <a asp-controller="FoundItems" asp-action="Create" class="btn btn-outline-secondary">Add found item</a>
+        <a asp-controller="Categories" asp-action="Create" class="btn btn-outline-secondary">Add category</a>
+    </div>
+
+    <h2 class="section-title mt-5">Recently published</h2>
+    @if (!Model.RecentLost.Any() && !Model.RecentFound.Any())
+    {
+        <div class="empty-state"><h2>Nothing published yet</h2><p>Approve a report or add an item to see it here.</p></div>
+    }
+    else
+    {
+        <div class="item-grid">
+            @foreach (var item in Model.RecentLost.Concat(Model.RecentFound))
+            {
+                <partial name="_ItemCard" model="item" />
+            }
+        </div>
+    }
+</div>

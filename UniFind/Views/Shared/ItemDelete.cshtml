@@ -1,0 +1,21 @@
+﻿@model UniFind.ViewModels.ItemViewModels
+@{
+    ViewData["Title"] = "Delete item";
+}
+<div class="container py-4">
+    <div class="form-card confirm-card">
+        <h1 class="form-title">Delete this item?</h1>
+        <p class="text-muted">This permanently removes the listing and its photo. It cannot be undone.</p>
+
+        <div class="confirm-summary">
+            <span class="type-pill static @(Model.IsLost ? "lost" : "found")">@(Model.IsLost ? "Lost" : "Found")</span>
+            <strong>@Model.Title</strong>
+            <span class="text-muted">@Model.CategoryName, @Model.Location, @Model.ItemDate.ToString("dd MMM yyyy")</span>
+        </div>
+
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" data-once class="form-actions">
+            <button type="submit" class="btn btn-danger">Yes, delete item</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Keep it</a>
+        </form>
+    </div>
+</div>

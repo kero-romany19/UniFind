@@ -1,0 +1,65 @@
+﻿@model UniFind.ViewModels.ReportFormViewModel
+@{
+    var word = Model.IsLost ? "lost" : "found";
+    ViewData["Title"] = "Report a " + word + " item";
+}
+<div class="container py-4">
+    <a asp-controller="Dashboard" asp-action="Index" class="back-link">Back to dashboard</a>
+    <div class="form-card">
+        <h1 class="form-title">Report a @word item</h1>
+        <div class="note-box mb-4">
+            <strong>An admin reviews every report.</strong>
+            <span> Your photo stays private until it is approved. Do not include ID numbers, phone numbers or addresses. Keep one identifying detail to yourself to prove ownership later.</span>
+        </div>
+
+        <form asp-action="@(Model.IsLost ? "ReportLost" : "ReportFound")" method="post" enctype="multipart/form-data" novalidate>
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="row g-3">
+                <div class="col-12">
+                    <label asp-for="Title" class="form-label"></label>
+                    <input asp-for="Title" class="form-control" maxlength="100" placeholder="@(Model.IsLost ? "e.g. Black wallet" : "e.g. Blue water bottle")" />
+                    <span asp-validation-for="Title"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="CategoryId" class="form-label"></label>
+                    <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select"><option value="">Choose a category</option></select>
+                    <span asp-validation-for="CategoryId"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="OccurrenceDate" class="form-label">@Model.DateLabel</label>
+                    <input asp-for="OccurrenceDate" class="form-control" data-max-today />
+                    <span asp-validation-for="OccurrenceDate"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Location" class="form-label">@(Model.IsLost ? "Where did you lose it?" : "Where did you find it?")</label>
+                    <input asp-for="Location" class="form-control" maxlength="150" placeholder="e.g. Engineering building, room 204" />
+                    <span asp-validation-for="Location"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Description" class="form-label"></label>
+                    <textarea asp-for="Description" class="form-control" rows="4" maxlength="1000" data-counter></textarea>
+                    <div class="d-flex justify-content-between">
+                        <span asp-validation-for="Description"></span>
+                        <small class="char-counter text-muted"></small>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Image" class="form-label"></label>
+                    <input asp-for="Image" type="file" class="form-control" accept="image/jpeg,image/png,image/webp"
+                           data-image-input data-preview="#imagePreview" />
+                    <div class="form-text">JPEG, PNG or WebP, up to 5 MB.</div>
+                    <span class="file-error field-validation-error"></span>
+                    <span asp-validation-for="Image"></span>
+                    <img id="imagePreview" class="image-preview" alt="Preview of the selected photo" hidden />
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Submit report</button>
+                <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

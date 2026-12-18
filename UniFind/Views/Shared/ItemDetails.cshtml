@@ -1,0 +1,58 @@
+﻿@model UniFind.ViewModels.ItemViewModels
+@{
+    ViewData["Title"] = Model.Title;
+    var isAdmin = User.IsInRole("Admin");
+}
+<div class="container py-4">
+    <a asp-action="Index" class="back-link">Back to @(Model.IsLost ? "lost" : "found") items</a>
+
+    <div class="detail-layout">
+        <div class="detail-media @(Model.IsLost ? "is-lost" : "is-found")">
+            @if (!string.IsNullOrEmpty(Model.ImagePath))
+            {
+                <img src="@Model.ImagePath" alt="@Model.Title" />
+            }
+            else
+            {
+                <div class="item-noimg large"><span>No photo provided</span></div>
+            }
+        </div>
+
+        <div class="detail-panel">
+            <div class="d-flex flex-wrap gap-2 mb-2">
+                <span class="type-pill static @(Model.IsLost ? "lost" : "found")">@(Model.IsLost ? "Lost" : "Found")</span>
+                <span class="status-badge status-@Model.Status.ToLower()">@Model.StatusLabel</span>
+            </div>
+            <h1 class="detail-title">@Model.Title</h1>
+            <p class="detail-desc">@Model.Description</p>
+
+            <dl class="detail-list">
+                <div><dt>Category</dt><dd>@Model.CategoryName</dd></div>
+                <div><dt>Location</dt><dd>@Model.Location</dd></div>
+                <div><dt>@Model.DateLabel</dt><dd>@Model.ItemDate.ToString("dddd, dd MMMM yyyy")</dd></div>
+                <div><dt>Listed on</dt><dd>@Model.DateReported.ToString("dd MMM yyyy")</dd></div>
+            </dl>
+
+            <div class="note-box">
+                @if (Model.IsLost)
+                {
+                    <strong>Think you found this?</strong>
+                    <span> Report it from the Found items page, then hand it over through the university's approved process. Contact details are never published here.</span>
+                }
+                else
+                {
+                    <strong>Is this yours?</strong>
+                    <span> Contact the university's lost and found office with proof of ownership. Some identifying details are kept private on purpose.</span>
+                }
+            </div>
+
+            @if (isAdmin)
+            {
+                <div class="d-flex gap-2 mt-4">
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+                    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Delete</a>
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,51 @@
+﻿@model IEnumerable<ItemReport>
+@{
+    ViewData["Title"] = "My reports";
+}
+<div class="container py-4">
+    <div class="page-head">
+        <div><h1>My reports</h1><p class="page-sub">Only you can see this list.</p></div>
+        <div class="d-flex gap-2">
+            <a asp-action="ReportLost" class="btn btn-outline-secondary">Report lost</a>
+            <a asp-action="ReportFound" class="btn btn-primary">Report found</a>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            <h2>You have not submitted any reports</h2>
+            <p>When you report an item, you can follow its review here.</p>
+            <a asp-action="ReportLost" class="btn btn-primary">Report a lost item</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-card">
+            <div class="table-responsive">
+                <table class="table uf-table align-middle mb-0">
+                    <thead><tr><th>Type</th><th>Title</th><th>Category</th><th>Submitted</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var r in Model)
+                        {
+                            <tr>
+                                <td><span class="type-pill static @(r.ReportType == ReportType.Lost ? "lost" : "found")">@r.ReportType</span></td>
+                                <td class="fw-semibold">
+                                    @r.Title
+                                    @if (r.Status == ReportStatus.Rejected && !string.IsNullOrEmpty(r.RejectionReason))
+                                    {
+                                        <div class="reason">Reason: @r.RejectionReason</div>
+                                    }
+                                </td>
+                                <td>@r.Category?.Name</td>
+                                <td>@r.SubmittedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
+                                <td><span class="status-badge status-@r.Status.ToString().ToLower()">@r.Status</span></td>
+                                <td class="text-end"><a asp-action="Details" asp-route-id="@r.Id" class="btn btn-sm btn-outline-secondary">View</a></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

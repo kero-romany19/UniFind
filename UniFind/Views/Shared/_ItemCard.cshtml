@@ -1,0 +1,29 @@
+﻿@model UniFind.ViewModels.ItemViewModels
+<article class="item-card @(Model.IsLost ? "is-lost" : "is-found")"
+         data-search="@($"{Model.Title} {Model.Description} {Model.Location} {Model.CategoryName}".ToLowerInvariant())"
+         data-category="@Model.CategoryId" data-status="@Model.Status">
+    <div class="item-media">
+        @if (!string.IsNullOrEmpty(Model.ImagePath))
+        {
+            <img src="@Model.ImagePath" alt="@Model.Title" loading="lazy" />
+        }
+        else
+        {
+            <div class="item-noimg"><span>No photo</span></div>
+        }
+        <span class="type-pill @(Model.IsLost ? "lost" : "found")">@(Model.IsLost ? "Lost" : "Found")</span>
+    </div>
+    <div class="item-body">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+            <h3 class="item-title">@Model.Title</h3>
+            <span class="status-badge status-@Model.Status.ToLower()">@Model.StatusLabel</span>
+        </div>
+        <p class="item-desc">@Model.Description</p>
+        <dl class="item-meta">
+            <div><dt>Category</dt><dd>@Model.CategoryName</dd></div>
+            <div><dt>Location</dt><dd>@Model.Location</dd></div>
+            <div><dt>@Model.DateLabel</dt><dd>@Model.ItemDate.ToString("dd MMM yyyy")</dd></div>
+        </dl>
+        <a class="stretched-link item-link" asp-controller="@Model.ControllerName" asp-action="Details" asp-route-id="@Model.Id">View details</a>
+    </div>
+</article>

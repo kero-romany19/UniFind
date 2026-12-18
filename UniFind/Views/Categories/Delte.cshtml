@@ -1,0 +1,25 @@
+﻿@model Category
+@{
+    ViewData["Title"] = "Delete category";
+    var used = Model.LostItems.Count + Model.FoundItems.Count + Model.ItemReports.Count;
+}
+<div class="container py-4">
+    <div class="form-card confirm-card">
+        <h1 class="form-title">Delete category?</h1>
+        <div class="confirm-summary"><strong>@Model.Name</strong><span class="text-muted">@Model.Description</span></div>
+
+        @if (used > 0)
+        {
+            <div class="alert alert-warning mt-3">This category is used by @used item(s) or report(s). Move them to another category first, then delete it.</div>
+            <a asp-action="Index" class="btn btn-outline-secondary">Back to categories</a>
+        }
+        else
+        {
+            <p class="text-muted mt-3">This cannot be undone.</p>
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post" data-once class="form-actions">
+                <button type="submit" class="btn btn-danger">Yes, delete category</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Keep it</a>
+            </form>
+        }
+    </div>
+</div>

@@ -1,0 +1,77 @@
+﻿@{
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var isAdmin = User.IsInRole("Admin");
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+
+    string Active(string c, string? a = null) =>
+        controller == c && (a == null || action == a) ? "active" : "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - UniFind</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg uf-navbar">
+            <div class="container">
+                <a class="navbar-brand uf-brand" asp-controller="Home" asp-action="Index">
+                    <span class="uf-brand-tag" aria-hidden="true"></span>UniFind
+                </a>
+                <button class="navbar-toggler uf-toggler" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav me-auto">
+                        @if (signedIn)
+                        {
+                            <li class="nav-item"><a class="nav-link @Active("Dashboard")" asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                            <li class="nav-item"><a class="nav-link @Active("LostItems")" asp-controller="LostItems" asp-action="Index">Lost items</a></li>
+                            <li class="nav-item"><a class="nav-link @Active("FoundItems")" asp-controller="FoundItems" asp-action="Index">Found items</a></li>
+                            @if (isAdmin)
+                            {
+                                <li class="nav-item"><a class="nav-link @Active("ItemReports")" asp-controller="ItemReports" asp-action="Manage" asp-route-status="Pending">Pending reports</a></li>
+                                <li class="nav-item"><a class="nav-link @Active("Categories")" asp-controller="Categories" asp-action="Index">Categories</a></li>
+                            }
+                            else
+                            {
+                                <li class="nav-item"><a class="nav-link @Active("ItemReports", "ReportLost")" asp-controller="ItemReports" asp-action="ReportLost">Report lost</a></li>
+                                <li class="nav-item"><a class="nav-link @Active("ItemReports", "ReportFound")" asp-controller="ItemReports" asp-action="ReportFound">Report found</a></li>
+                                <li class="nav-item"><a class="nav-link @Active("ItemReports", "MyReports")" asp-controller="ItemReports" asp-action="MyReports">My reports</a></li>
+                            }
+                        }
+                    </ul>
+                    <partial name="_LoginPartial" />
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <partial name="_Alerts" />
+
+    <main role="main" class="uf-main">
+        @RenderBody()
+    </main>
+
+    <footer class="uf-footer">
+        <div class="container d-flex flex-column flex-md-row justify-content-between gap-2">
+            <span><strong>UniFind</strong> University lost and found</span>
+            <span class="text-muted">Never share ID numbers, phone numbers or home addresses in a report.</span>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

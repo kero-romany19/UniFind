@@ -1,0 +1,20 @@
+﻿@model Category
+@{
+    ViewData["Title"] = "Add category";
+}
+<div class="container py-4">
+    <a asp-action="Index" class="back-link">Back to categories</a>
+    <div class="form-card narrow">
+        <h1 class="form-title">Add category</h1>
+        <form asp-action="Create" method="post" novalidate>
+            <partial name="_CategoryForm" model="Model" />
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Add category</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

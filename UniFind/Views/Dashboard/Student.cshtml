@@ -1,0 +1,66 @@
+﻿@model UniFind.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+<div class="container py-4">
+    <div class="page-head">
+        <div>
+            <h1>Welcome to UniFind</h1>
+            <p class="page-sub">Report something, or look through what has been found.</p>
+        </div>
+    </div>
+
+    <div class="cta-pair">
+        <a asp-controller="ItemReports" asp-action="ReportLost" class="cta cta-lost">
+            <h2>I lost something</h2>
+            <p>Describe it and an admin will publish it so others can help.</p>
+        </a>
+        <a asp-controller="ItemReports" asp-action="ReportFound" class="cta cta-found">
+            <h2>I found something</h2>
+            <p>Tell us where you found it so the owner can be reached.</p>
+        </a>
+    </div>
+
+    <h2 class="section-title mt-5">Your reports</h2>
+    <div class="stat-grid stat-grid-3">
+        <a asp-controller="ItemReports" asp-action="MyReports" class="stat stat-attn"><span class="stat-num">@Model.MyPending</span><span class="stat-label">Waiting for review</span></a>
+        <a asp-controller="ItemReports" asp-action="MyReports" class="stat"><span class="stat-num">@Model.MyApproved</span><span class="stat-label">Approved and published</span></a>
+        <a asp-controller="ItemReports" asp-action="MyReports" class="stat"><span class="stat-num">@Model.MyRejected</span><span class="stat-label">Rejected</span></a>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-end mt-5">
+        <h2 class="section-title mb-0">Latest found items</h2>
+        <a asp-controller="FoundItems" asp-action="Index" class="small-link">See all found items</a>
+    </div>
+    @if (Model.RecentFound.Any())
+    {
+        <div class="item-grid mt-3">
+            @foreach (var item in Model.RecentFound)
+            {
+                <partial name="_ItemCard" model="item" />
+            }
+        </div>
+    }
+    else
+    {
+        <div class="empty-state"><h2>No found items yet</h2><p>New listings appear here once an admin approves them.</p></div>
+    }
+
+    <div class="d-flex justify-content-between align-items-end mt-5">
+        <h2 class="section-title mb-0">Latest lost items</h2>
+        <a asp-controller="LostItems" asp-action="Index" class="small-link">See all lost items</a>
+    </div>
+    @if (Model.RecentLost.Any())
+    {
+        <div class="item-grid mt-3">
+            @foreach (var item in Model.RecentLost)
+            {
+                <partial name="_ItemCard" model="item" />
+            }
+        </div>
+    }
+    else
+    {
+        <div class="empty-state"><h2>No lost items yet</h2><p>New listings appear here once an admin approves them.</p></div>
+    }
+</div>

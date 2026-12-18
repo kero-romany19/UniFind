@@ -1,0 +1,47 @@
+﻿@model IEnumerable<ItemReport>
+@{
+    ViewData["Title"] = "Reports";
+    var filter = ViewData["Filter"]?.ToString() ?? "Pending";
+    string Tab(string name) => filter == name ? "active" : "";
+}
+<div class="container py-4">
+    <div class="page-head">
+        <div><h1>Reports</h1><p class="page-sub">Review what students submitted before it goes public.</p></div>
+    </div>
+
+    <ul class="filter-tabs">
+        <li><a class="@Tab("Pending")" asp-action="Manage" asp-route-status="Pending">Pending</a></li>
+        <li><a class="@Tab("Approved")" asp-action="Manage" asp-route-status="Approved">Approved</a></li>
+        <li><a class="@Tab("Rejected")" asp-action="Manage" asp-route-status="Rejected">Rejected</a></li>
+        <li><a class="@Tab("All")" asp-action="Manage" asp-route-status="All">All</a></li>
+    </ul>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state"><h2>No @filter.ToLower() reports</h2><p>You are all caught up.</p></div>
+    }
+    else
+    {
+        <div class="table-card">
+            <div class="table-responsive">
+                <table class="table uf-table align-middle mb-0">
+                    <thead><tr><th>Type</th><th>Title</th><th>Submitted by</th><th>Category</th><th>Submitted</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var r in Model)
+                        {
+                            <tr>
+                                <td><span class="type-pill static @(r.ReportType == ReportType.Lost ? "lost" : "found")">@r.ReportType</span></td>
+                                <td class="fw-semibold">@r.Title</td>
+                                <td>@r.User?.FullName</td>
+                                <td>@r.Category?.Name</td>
+                                <td>@r.SubmittedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
+                                <td><span class="status-badge status-@r.Status.ToString().ToLower()">@r.Status</span></td>
+                                <td class="text-end"><a asp-action="Details" asp-route-id="@r.Id" class="btn btn-sm @(r.Status == ReportStatus.Pending ? "btn-primary" : "btn-outline-secondary")">@(r.Status == ReportStatus.Pending ? "Review" : "View")</a></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

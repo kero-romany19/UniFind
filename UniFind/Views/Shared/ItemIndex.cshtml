@@ -1,0 +1,55 @@
+﻿@model UniFind.ViewModels.ItemListViewModel
+@{
+    ViewData["Title"] = Model.Title;
+    var isAdmin = User.IsInRole("Admin");
+}
+<div class="container py-4">
+    <div class="page-head">
+        <div>
+            <h1>@Model.Title</h1>
+            <p class="page-sub">@(Model.IsLost ? "Items students are looking for." : "Items waiting for their owner.")</p>
+        </div>
+        @if (isAdmin)
+        {
+            <a asp-action="Create" class="btn btn-primary">Add @(Model.IsLost ? "lost" : "found") item</a>
+        }
+        else
+        {
+            <a asp-controller="ItemReports" asp-action="@(Model.IsLost ? "ReportLost" : "ReportFound")" class="btn btn-primary">Report @(Model.IsLost ? "a lost" : "a found") item</a>
+        }
+    </div>
+
+    <form method="get" asp-action="Index" class="filter-bar" id="filterForm">
+        <div class="filter-field filter-search">
+            <label asp-for="Search" class="visually-hidden">Search</label>
+            <input asp-for="Search" type="search" class="form-control" placeholder="Search title, description or location" autocomplete="off" />
+        </div>
+        <div class="filter-field">
+            <label asp-for="CategoryId" class="visually-hidden">Category</label>
+            <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select"><option value="">All categories</option></select>
+        </div>
+        <div class="filter-field">
+            <label asp-for="Status" class="visually-hidden">Status</label>
+            <select asp-for="Status" asp-items="Model.StatusOptions" class="form-select"><option value="">Any status</option></select>
+        </div>
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Search</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </form>
+
+    <p class="result-count" aria-live="polite">Showing <strong id="shownCount">@Model.Items.Count</strong> of @Model.Items.Count items</p>
+
+    <div class="item-grid" id="itemGrid">
+        @foreach (var item in Model.Items)
+        {
+            <partial name="_ItemCard" model="item" />
+        }
+    </div>
+
+    <div class="empty-state" id="emptyState" hidden="@(Model.Items.Any())">
+        <h2>No items match</h2>
+        <p>Try a different word, or clear the filters.</p>
+        <a asp-action="Index" class="btn btn-outline-secondary">Clear filters</a>
+    </div>
+</div>

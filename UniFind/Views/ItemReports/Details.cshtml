@@ -1,0 +1,76 @@
+﻿@model ItemReport
+@{
+    ViewData["Title"] = "Report details";
+    var isAdmin = User.IsInRole("Admin");
+    var isLost = Model.ReportType == ReportType.Lost;
+}
+<div class="container py-4">
+    <a asp-action="@(isAdmin ? "Manage" : "MyReports")" class="back-link">Back to reports</a>
+
+    <div class="detail-layout">
+        <div class="detail-media @(isLost ? "is-lost" : "is-found")">
+            @if (!string.IsNullOrEmpty(Model.ImagePath))
+            {
+                <img src="@Url.Action("Image", "ItemReports", new { id = Model.Id })" alt="@Model.Title" />
+            }
+            else
+            {
+                <div class="item-noimg large"><span>No photo</span></div>
+            }
+        </div>
+
+        <div class="detail-panel">
+            <div class="d-flex flex-wrap gap-2 mb-2">
+                <span class="type-pill static @(isLost ? "lost" : "found")">@Model.ReportType</span>
+                <span class="status-badge status-@Model.Status.ToString().ToLower()">@Model.Status</span>
+            </div>
+            <h1 class="detail-title">@Model.Title</h1>
+            <p class="detail-desc">@Model.Description</p>
+
+            <dl class="detail-list">
+                <div><dt>Category</dt><dd>@Model.Category?.Name</dd></div>
+                <div><dt>Location</dt><dd>@Model.Location</dd></div>
+                <div><dt>@(isLost ? "Date lost" : "Date found")</dt><dd>@Model.OccurrenceDate.ToString("dd MMM yyyy")</dd></div>
+                <div><dt>Submitted</dt><dd>@Model.SubmittedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</dd></div>
+                @if (isAdmin)
+                {
+                    <div><dt>Submitted by</dt><dd>@Model.User?.FullName (@Model.User?.Email)</dd></div>
+                }
+                @if (Model.ReviewedAt.HasValue)
+                {
+                    <div><dt>Reviewed</dt><dd>@Model.ReviewedAt.Value.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</dd></div>
+                }
+            </dl>
+
+            @if (Model.Status == ReportStatus.Rejected && !string.IsNullOrEmpty(Model.RejectionReason))
+            {
+                <div class="note-box note-danger"><strong>Reason for rejection:</strong> <span>@Model.RejectionReason</span></div>
+            }
+            @if (!isAdmin && Model.Status == ReportStatus.Pending)
+            {
+                <div class="note-box">This report is waiting for an admin to review it.</div>
+            }
+
+            @if (isAdmin && Model.Status == ReportStatus.Pending)
+            {
+                <div class="review-box">
+                    <div class="d-flex flex-wrap gap-2">
+                        <form asp-action="Approve" asp-route-id="@Model.Id" method="post" data-once>
+                            <button type="submit" class="btn btn-primary">Approve and publish</button>
+                        </form>
+                        <button type="button" class="btn btn-outline-danger" data-toggle-target="#rejectBox">Reject</button>
+                    </div>
+
+                    <form asp-action="Reject" asp-route-id="@Model.Id" method="post" id="rejectBox" data-once hidden class="mt-3">
+                        <label for="reason" class="form-label">Reason (optional, shown to the student)</label>
+                        <textarea id="reason" name="reason" class="form-control" rows="3" maxlength="300" data-counter></textarea>
+                        <div class="d-flex justify-content-between mt-1">
+                            <small class="char-counter text-muted"></small>
+                        </div>
+                        <button type="submit" class="btn btn-danger mt-2">Confirm rejection</button>
+                    </form>
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,74 @@
+﻿@model UniFind.ViewModels.ItemFormViewModel
+@{
+    var isEdit = Model.Id > 0;
+    var word = Model.IsLost ? "lost" : "found";
+    ViewData["Title"] = (isEdit ? "Edit " : "Add ") + word + " item";
+}
+<div class="container py-4">
+    <a asp-action="Index" class="back-link">Back to @word items</a>
+    <div class="form-card">
+        <h1 class="form-title">@(isEdit ? "Edit" : "Add") @word item</h1>
+
+        <form asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@(isEdit ? Model.Id : (int?)null)"
+              method="post" enctype="multipart/form-data" novalidate>
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <input type="hidden" asp-for="Id" />
+
+            <div class="row g-3">
+                <div class="col-12">
+                    <label asp-for="Title" class="form-label"></label>
+                    <input asp-for="Title" class="form-control" maxlength="100" />
+                    <span asp-validation-for="Title"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="CategoryId" class="form-label"></label>
+                    <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select"><option value="">Choose a category</option></select>
+                    <span asp-validation-for="CategoryId"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Status" class="form-label"></label>
+                    <select asp-for="Status" asp-items="Model.StatusOptions" class="form-select"></select>
+                    <span asp-validation-for="Status"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Location" class="form-label"></label>
+                    <input asp-for="Location" class="form-control" maxlength="150" placeholder="e.g. Library, 2nd floor" />
+                    <span asp-validation-for="Location"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="ItemDate" class="form-label">@Model.DateLabel</label>
+                    <input asp-for="ItemDate" class="form-control" data-max-today />
+                    <span asp-validation-for="ItemDate"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Description" class="form-label"></label>
+                    <textarea asp-for="Description" class="form-control" rows="4" maxlength="1000" data-counter></textarea>
+                    <div class="d-flex justify-content-between">
+                        <span asp-validation-for="Description"></span>
+                        <small class="char-counter text-muted"></small>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Image" class="form-label"></label>
+                    <input asp-for="Image" type="file" class="form-control" accept="image/jpeg,image/png,image/webp"
+                           data-image-input data-preview="#imagePreview" />
+                    <div class="form-text">JPEG, PNG or WebP, up to 5 MB. Do not show ID numbers or phone numbers in the photo.</div>
+                    <span class="file-error field-validation-error"></span>
+                    <span asp-validation-for="Image"></span>
+                    <img id="imagePreview" class="image-preview" alt="Preview of the selected photo"
+                         src="@Model.ExistingImagePath" data-original="@Model.ExistingImagePath"
+                         hidden="@(string.IsNullOrEmpty(Model.ExistingImagePath))" />
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">@(isEdit ? "Save changes" : "Add item")</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

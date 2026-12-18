@@ -1,0 +1,27 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+<ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+    @if (SignInManager.IsSignedIn(User))
+    {
+        var user = await UserManager.GetUserAsync(User);
+        var fullName = string.IsNullOrWhiteSpace(user?.FullName) ? (User.Identity?.Name ?? "") : user!.FullName;
+        var initial = fullName.Length > 0 ? fullName.Substring(0, 1).ToUpper() : "?";
+        <li class="nav-item d-flex align-items-center gap-2 py-2 py-lg-0">
+            <span class="uf-avatar" aria-hidden="true">@initial</span>
+            <span class="uf-user-name">@fullName</span>
+            <span class="uf-role-pill">@(User.IsInRole("Admin") ? "Admin" : "Student")</span>
+        </li>
+        <li class="nav-item">
+            <form asp-controller="Account" asp-action="Logout" method="post">
+                <button type="submit" class="btn btn-sm btn-outline-light">Log out</button>
+            </form>
+        </li>
+    }
+    else
+    {
+        <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Login">Log in</a></li>
+        <li class="nav-item"><a class="btn btn-sm btn-primary" asp-controller="Account" asp-action="Register">Create account</a></li>
+    }
+</ul>

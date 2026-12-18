@@ -1,0 +1,44 @@
+﻿@{
+    ViewData["Title"] = "Find what you lost";
+}
+
+<section class="hero">
+    <div class="container hero-inner">
+        <div class="hero-text">
+            <h1>Lost something on campus? Check UniFind before you start asking around.</h1>
+            <p class="hero-lead">Every lost and found report from your university lives in one place, searchable by item, category and location. No more buried group chats.</p>
+            <div class="hero-cta">
+                <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-lg">Create your account</a>
+                <a asp-controller="Account" asp-action="Login" class="btn btn-outline-light btn-lg">Log in</a>
+            </div>
+        </div>
+
+        <!-- Claim-ticket illustration: the app's signature "luggage tag" shape -->
+        <div class="hero-art" aria-hidden="true">
+            <div class="claim-tag">
+                <div class="claim-hole"></div>
+                <div class="claim-row"><span>Item</span><strong>Blue backpack</strong></div>
+                <div class="claim-row"><span>Found at</span><strong>Library, 2nd floor</strong></div>
+                <div class="claim-row"><span>Status</span><strong class="claim-ok">Waiting for owner</strong></div>
+                <div class="claim-bar"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container py-5">
+    <h2 class="section-title">How it works</h2>
+    <div class="steps">
+        <div class="step"><span class="step-n">1</span><h3>Report</h3><p>Lost an item or found one? Fill in a short form with a photo and where it happened.</p></div>
+        <div class="step"><span class="step-n">2</span><h3>Review</h3><p>An admin checks every report before it is published, so listings stay accurate and safe.</p></div>
+        <div class="step"><span class="step-n">3</span><h3>Reunite</h3><p>Browse approved listings, spot your item, and collect it through the university's handover process.</p></div>
+    </div>
+</section>
+
+<section class="container pb-5">
+    <div class="feature-grid">
+        <div class="feature"><h3>Search that works</h3><p>Filter by category, location and status. Results update as you type.</p></div>
+        <div class="feature"><h3>Private by default</h3><p>Phone numbers and student IDs are never published. Photos stay private until approved.</p></div>
+        <div class="feature"><h3>Track your reports</h3><p>See whether each report is pending, approved or rejected, with the reason if it was declined.</p></div>
+    </div>
+</section>

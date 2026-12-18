@@ -1,0 +1,16 @@
+﻿@model Category
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+<input type="hidden" asp-for="Id" />
+<div class="mb-3">
+    <label asp-for="Name" class="form-label"></label>
+    <input asp-for="Name" class="form-control" maxlength="60" />
+    <span asp-validation-for="Name"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Description" class="form-label"></label>
+    <textarea asp-for="Description" class="form-control" rows="3" maxlength="200" data-counter></textarea>
+    <div class="d-flex justify-content-between">
+        <span asp-validation-for="Description"></span>
+        <small class="char-counter text-muted"></small>
+    </div>
+</div>

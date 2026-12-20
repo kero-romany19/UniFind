@@ -1,0 +1,41 @@
+﻿@model IEnumerable<LostItemLead>
+@{
+    ViewData["Title"] = "Finder reports";
+}
+<div class="container py-4">
+    <div class="page-head">
+        <div>
+            <h1>Finder reports</h1>
+            <p class="page-sub">People who say they found a lost item. Contact them, then connect them with the owner.</p>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state"><h2>No finder reports yet</h2></div>
+    }
+    else
+    {
+        <div class="table-card">
+            <div class="table-responsive">
+                <table class="table uf-table align-middle mb-0">
+                    <thead><tr><th>Lost item</th><th>Finder</th><th>Contact</th><th>Message</th><th>Date</th></tr></thead>
+                    <tbody>
+                        @foreach (var l in Model)
+                        {
+                            <tr>
+                                <td class="fw-semibold">
+                                    <a asp-controller="LostItems" asp-action="Details" asp-route-id="@l.LostItemId">@l.LostItem?.Title</a>
+                                </td>
+                                <td>@l.User?.FullName<div class="text-muted small">@l.User?.Email</div></td>
+                                <td class="fw-semibold">@l.ContactInfo</td>
+                                <td style="max-width:320px">@l.Message</td>
+                                <td>@l.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

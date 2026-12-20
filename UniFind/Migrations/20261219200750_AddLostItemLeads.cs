@@ -6,47 +6,48 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace UniFind.Migrations
 {
     /// <inheritdoc />
-    public partial class AddItemClaims : Migration
+    public partial class AddLostItemLeads : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "ItemClaims",
+                name: "LostItemLeads",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    FoundItemId = table.Column<int>(type: "int", nullable: false),
+                    LostItemId = table.Column<int>(type: "int", nullable: false),
                     UserId = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    ContactInfo = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
                     Message = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_ItemClaims", x => x.Id);
+                    table.PrimaryKey("PK_LostItemLeads", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_ItemClaims_AspNetUsers_UserId",
+                        name: "FK_LostItemLeads_AspNetUsers_UserId",
                         column: x => x.UserId,
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_ItemClaims_FoundItems_FoundItemId",
-                        column: x => x.FoundItemId,
-                        principalTable: "FoundItems",
+                        name: "FK_LostItemLeads_LostItems_LostItemId",
+                        column: x => x.LostItemId,
+                        principalTable: "LostItems",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_ItemClaims_FoundItemId",
-                table: "ItemClaims",
-                column: "FoundItemId");
+                name: "IX_LostItemLeads_LostItemId",
+                table: "LostItemLeads",
+                column: "LostItemId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_ItemClaims_UserId",
-                table: "ItemClaims",
+                name: "IX_LostItemLeads_UserId",
+                table: "LostItemLeads",
                 column: "UserId");
         }
 
@@ -54,7 +55,7 @@ namespace UniFind.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "ItemClaims");
+                name: "LostItemLeads");
         }
     }
 }

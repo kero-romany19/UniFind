@@ -16,6 +16,7 @@ namespace UniFind.Data
         public DbSet<FoundItem> FoundItems => Set<FoundItem>();
         public DbSet<ItemReport> ItemReports => Set<ItemReport>();
         public DbSet<ItemClaim> ItemClaims => Set<ItemClaim>();
+        public DbSet<LostItemLead> LostItemLeads => Set<LostItemLead>();
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -49,6 +50,13 @@ namespace UniFind.Data
 
             builder.Entity<ItemClaim>().HasOne(c => c.User)
                 .WithMany().HasForeignKey(c => c.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+            builder.Entity<LostItemLead>().HasOne(l => l.LostItem)
+    .WithMany().HasForeignKey(l => l.LostItemId)
+    .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<LostItemLead>().HasOne(l => l.User)
+                .WithMany().HasForeignKey(l => l.UserId)
                 .OnDelete(DeleteBehavior.Restrict);
         }
     }

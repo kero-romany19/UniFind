@@ -12,8 +12,8 @@ using UniFind.Data;
 namespace UniFind.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261218114736_AddItemClaims")]
-    partial class AddItemClaims
+    [Migration("20261219200750_AddLostItemLeads")]
+    partial class AddLostItemLeads
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -439,6 +439,43 @@ namespace UniFind.Migrations
                     b.ToTable("LostItems");
                 });
 
+            modelBuilder.Entity("UniFind.Models.LostItemLead", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ContactInfo")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("LostItemId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LostItemId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("LostItemLeads");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -548,6 +585,25 @@ namespace UniFind.Migrations
                         .IsRequired();
 
                     b.Navigation("Category");
+                });
+
+            modelBuilder.Entity("UniFind.Models.LostItemLead", b =>
+                {
+                    b.HasOne("UniFind.Models.LostItem", "LostItem")
+                        .WithMany()
+                        .HasForeignKey("LostItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("UniFind.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("LostItem");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("UniFind.Models.Category", b =>

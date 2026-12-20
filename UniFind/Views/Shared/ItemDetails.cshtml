@@ -60,6 +60,27 @@
                     </form>
                 </div>
             }
+            @if (Model.IsLost && !isAdmin && Model.Status == "Searching")
+            {
+                <div class="claim-box">
+                    <h2>Did you find this item?</h2>
+                    <button type="button" class="btn btn-primary" data-toggle-target="#foundForm">I found it</button>
+
+                    <form asp-controller="Claims" asp-action="FoundIt" method="post" id="foundForm" data-once hidden class="mt-3">
+                        <input type="hidden" name="lostItemId" value="@Model.Id" />
+
+                        <label for="contactInfo" class="form-label">Your phone or email</label>
+                        <input id="contactInfo" name="contactInfo" class="form-control" maxlength="150" required />
+
+                        <label for="foundMessage" class="form-label mt-3">Where and when did you find it?</label>
+                        <textarea id="foundMessage" name="message" class="form-control" rows="3" maxlength="500" required data-counter></textarea>
+                        <small class="char-counter text-muted"></small>
+
+                        <div class="form-text">Only the admin can see your contact details. They will contact you.</div>
+                        <div><button type="submit" class="btn btn-primary mt-2">Send to admin</button></div>
+                    </form>
+                </div>
+            }
 
             @if (isAdmin)
             {

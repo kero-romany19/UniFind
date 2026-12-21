@@ -54,21 +54,19 @@
             @if (isAdmin && Model.Status == ReportStatus.Pending)
             {
                 <div class="review-box">
-                    <div class="d-flex flex-wrap gap-2">
-                        <form asp-action="Approve" asp-route-id="@Model.Id" method="post" data-once>
-                            <button type="submit" class="btn btn-primary">Approve and publish</button>
-                        </form>
-                        <button type="button" class="btn btn-outline-danger" data-toggle-target="#rejectBox">Reject</button>
-                    </div>
-
-                    <form asp-action="Reject" asp-route-id="@Model.Id" method="post" id="rejectBox" data-once hidden class="mt-3">
-                        <label for="reason" class="form-label">Reason (optional, shown to the student)</label>
-                        <textarea id="reason" name="reason" class="form-control" rows="3" maxlength="300" data-counter></textarea>
-                        <div class="d-flex justify-content-between mt-1">
-                            <small class="char-counter text-muted"></small>
-                        </div>
-                        <button type="submit" class="btn btn-danger mt-2">Confirm rejection</button>
+                    <form asp-action="Approve" asp-route-id="@Model.Id" method="post" data-once>
+                        <button type="submit" class="btn btn-primary">Approve and publish</button>
                     </form>
+
+                    <details class="reject-details">
+                        <summary class="btn btn-outline-danger">Reject</summary>
+
+                        <form asp-action="Reject" asp-route-id="@Model.Id" method="post" class="mt-3">
+                            <label for="reason" class="form-label">Reason (optional, shown to the student)</label>
+                            <textarea id="reason" name="reason" class="form-control" rows="3" maxlength="300"></textarea>
+                            <button type="submit" class="btn btn-danger mt-2">Confirm rejection</button>
+                        </form>
+                    </details>
                 </div>
             }
         </div>

@@ -1086,3 +1086,16 @@ a.stat:hover {
         font-size: 1.1rem;
         margin-bottom: .75rem;
     }
+.reject-details {
+    margin-top: 1rem;
+}
+
+    .reject-details summary {
+        display: inline-block;
+        list-style: none;
+        cursor: pointer;
+    }
+
+        .reject-details summary::-webkit-details-marker {
+            display: none;
+        }   

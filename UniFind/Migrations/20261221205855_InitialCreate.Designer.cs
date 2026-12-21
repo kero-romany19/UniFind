@@ -12,8 +12,8 @@ using UniFind.Data;
 namespace UniFind.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261219200750_AddLostItemLeads")]
-    partial class AddLostItemLeads
+    [Migration("20261221205855_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

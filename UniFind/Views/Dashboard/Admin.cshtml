@@ -15,9 +15,8 @@
         </a>
         <a asp-controller="LostItems" asp-action="Index" class="stat"><span class="stat-num">@Model.LostCount</span><span class="stat-label">Published lost items</span></a>
         <a asp-controller="FoundItems" asp-action="Index" class="stat"><span class="stat-num">@Model.FoundCount</span><span class="stat-label">Published found items</span></a>
-        <div class="stat"><span class="stat-num">@Model.ReturnedCount</span><span class="stat-label">Items returned to owners</span></div>
-        <a asp-controller="Categories" asp-action="Index" class="stat"><span class="stat-num">@Model.CategoryCount</span><span class="stat-label">Categories</span></a>
-        <div class="stat"><span class="stat-num">@Model.UserCount</span><span class="stat-label">Registered accounts</span></div>
+        <a asp-controller="Dashboard" asp-action="ReturnedItems" class="stat"><span class="stat-num">@Model.ReturnedCount</span><span class="stat-label">Items returned to owners</span></a>        <a asp-controller="Categories" asp-action="Index" class="stat"><span class="stat-num">@Model.CategoryCount</span><span class="stat-label">Categories</span></a>
+        <a asp-controller="Dashboard" asp-action="Accounts" class="stat"><span class="stat-num">@Model.UserCount</span><span class="stat-label">Registered accounts</span></a>
     </div>
 
     <h2 class="section-title mt-5">Manage</h2>

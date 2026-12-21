@@ -1,0 +1,41 @@
+﻿@model DashboardViewModel
+@{
+    ViewData["Title"] = "Returned items";
+}
+<div class="container py-4">
+    <a asp-action="Index" class="back-link">Back to dashboard</a>
+    <div class="page-head">
+        <div>
+            <h1>Items returned to owners</h1>
+            <p class="page-sub">@(Model.RecentLost.Count + Model.RecentFound.Count) item(s) successfully reunited with their owners.</p>
+        </div>
+    </div>
+
+    @if (!Model.RecentLost.Any() && !Model.RecentFound.Any())
+    {
+        <div class="empty-state"><h2>No returned items yet</h2><p>Set an item's status to Returned and it will appear here.</p></div>
+    }
+    else
+    {
+        @if (Model.RecentFound.Any())
+        {
+            <h2 class="section-title">Found items returned (@Model.RecentFound.Count)</h2>
+            <div class="item-grid mb-5">
+                @foreach (var item in Model.RecentFound)
+                {
+                    <partial name="_ItemCard" model="item" />
+                }
+            </div>
+        }
+        @if (Model.RecentLost.Any())
+        {
+            <h2 class="section-title">Lost items returned (@Model.RecentLost.Count)</h2>
+            <div class="item-grid">
+                @foreach (var item in Model.RecentLost)
+                {
+                    <partial name="_ItemCard" model="item" />
+                }
+            </div>
+        }
+    }
+</div>

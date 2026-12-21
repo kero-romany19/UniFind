@@ -48,5 +48,51 @@ namespace UniFind.Controllers
             vm.MyRejected = await mine.CountAsync(r => r.Status == ReportStatus.Rejected);
             return View("Student", vm);
         }
+        // Admin: every item that was returned to its owner (Lost + Found).
+        [Authorize(Roles = AppRoles.Admin)]
+        public async Task<IActionResult> ReturnedItems()
+        {
+            var lost = await _context.LostItems.AsNoTracking().Include(i => i.Category)
+                .Where(i => i.Status == LostItemStatus.Returned)
+                .OrderByDescending(i => i.DateReported).ToListAsync();
+            var found = await _context.FoundItems.AsNoTracking().Include(i => i.Category)
+                .Where(i => i.Status == FoundItemStatus.Returned)
+                .OrderByDescending(i => i.DateReported).ToListAsync();
+
+            // We reuse the two lists of DashboardViewModel: RecentLost = returned lost, RecentFound = returned found.
+            var vm = new DashboardViewModel
+            {
+                RecentLost = lost.Select(i => ItemViewModels.From(i)).ToList(),
+                RecentFound = found.Select(i => ItemViewModels.From(i)).ToList()
+            };
+            return View(vm);
+        }
+
+        // Admin: all registered accounts.
+        [Authorize(Roles = AppRoles.Admin)]
+        public async Task<IActionResult> Accounts()
+        {
+            var users = await _context.Users.AsNoTracking().OrderBy(u => u.FullName).ToListAsync();
+
+            var adminIds = await (from ur in _context.UserRoles
+                                  join r in _context.Roles on ur.RoleId equals r.Id
+                                  where r.Name == AppRoles.Admin
+                                  select ur.UserId).ToListAsync();
+
+            var reportCounts = await _context.ItemReports.AsNoTracking()
+                .GroupBy(r => r.UserId)
+                .Select(g => new { UserId = g.Key, Count = g.Count() })
+                .ToDictionaryAsync(x => x.UserId, x => x.Count);
+
+            var rows = users.Select(u => new AccountRowViewModel
+            {
+                FullName = u.FullName,
+                Email = u.Email ?? "",
+                IsAdmin = adminIds.Contains(u.Id),
+                ReportCount = reportCounts.TryGetValue(u.Id, out var n) ? n : 0
+            }).ToList();
+
+            return View(rows);
+        }
     }
 }

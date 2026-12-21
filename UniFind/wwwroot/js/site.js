@@ -108,14 +108,12 @@
         update();
     });
 
-    // ---------- 5. Toggle panels (Reject) ----------
-    document.querySelectorAll('[data-toggle-target]').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const target = document.querySelector(btn.dataset.toggleTarget);
-            if (!target) return;
-            target.hidden = !target.hidden;
-            btn.setAttribute('aria-expanded', String(!target.hidden));
-            if (!target.hidden) { const field = target.querySelector('textarea'); if (field) field.focus(); }
+    // ---------- 5. Live table filter (Admin accounts page) ----------
+    document.querySelectorAll('[data-table-filter]').forEach(input => {
+        const rows = document.querySelectorAll(input.dataset.tableFilter + ' tbody tr');
+        input.addEventListener('input', () => {
+            const q = input.value.trim().toLowerCase();
+            rows.forEach(row => { row.hidden = q !== '' && !row.textContent.toLowerCase().includes(q); });
         });
     });
 

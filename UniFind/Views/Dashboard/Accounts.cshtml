@@ -1,0 +1,40 @@
+﻿@model IEnumerable<AccountRowViewModel>
+@{
+    ViewData["Title"] = "Registered accounts";
+}
+<div class="container py-4">
+    <a asp-action="Index" class="back-link">Back to dashboard</a>
+    <div class="page-head">
+        <div>
+            <h1>Registered accounts</h1>
+            <p class="page-sub">@Model.Count() account(s) in UniFind.</p>
+        </div>
+    </div>
+
+    <div class="filter-bar">
+        <div class="filter-field filter-search">
+            <label for="accountSearch" class="visually-hidden">Search accounts</label>
+            <input id="accountSearch" type="search" class="form-control" placeholder="Search by name or email"
+                   data-table-filter="#accountsTable" autocomplete="off" />
+        </div>
+    </div>
+
+    <div class="table-card">
+        <div class="table-responsive">
+            <table id="accountsTable" class="table uf-table align-middle mb-0">
+                <thead><tr><th>Name</th><th>Email</th><th>Role</th><th class="text-center">Reports</th></tr></thead>
+                <tbody>
+                    @foreach (var a in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@a.FullName</td>
+                            <td>@a.Email</td>
+                            <td><span class="status-badge @(a.IsAdmin ? "status-returned" : "status-closed")">@(a.IsAdmin ? "Admin" : "Student")</span></td>
+                            <td class="text-center">@a.ReportCount</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

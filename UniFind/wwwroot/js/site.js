@@ -118,8 +118,16 @@
             if (!target.hidden) { const field = target.querySelector('textarea'); if (field) field.focus(); }
         });
     });
+    // ---------- 6. Live table filter (Admin accounts page) ----------
+    document.querySelectorAll('[data-table-filter]').forEach(input => {
+        const rows = document.querySelectorAll(input.dataset.tableFilter + ' tbody tr');
+        input.addEventListener('input', () => {
+            const q = input.value.trim().toLowerCase();
+            rows.forEach(row => { row.hidden = q !== '' && !row.textContent.toLowerCase().includes(q); });
+        });
+    });
 
-    // ---------- 6. Helpers ----------
+    // ---------- 7. Helpers ----------
     const today = new Date();
     const iso = today.getFullYear() + '-' +
         String(today.getMonth() + 1).padStart(2, '0') + '-' +

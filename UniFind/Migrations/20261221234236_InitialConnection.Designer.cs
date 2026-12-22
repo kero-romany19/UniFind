@@ -12,8 +12,8 @@ using UniFind.Data;
 namespace UniFind.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261221205855_InitialCreate")]
-    partial class InitialCreate
+    [Migration("20261221234236_InitialConnection")]
+    partial class InitialConnection
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

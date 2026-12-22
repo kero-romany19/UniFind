@@ -237,10 +237,7 @@ namespace UniFind.Controllers
             report.ReviewedAt = DateTime.UtcNow;
             report.ReviewedBy = CurrentUserId;
 
-            var imageToDelete = report.ImagePath; // clean up the private photo of a rejected report
-            report.ImagePath = null;
             await _context.SaveChangesAsync();
-            _images.DeletePrivate(imageToDelete);
 
             TempData["Success"] = "Report rejected.";
             return RedirectToAction(nameof(Manage));

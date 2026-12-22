@@ -38,6 +38,8 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     await DbInitializer.SeedAsync(scope.ServiceProvider);
+    if (app.Environment.IsDevelopment())   // demo data never runs in production
+        await SampleDataSeeder.SeedAsync(scope.ServiceProvider);
 }
 
 if (!app.Environment.IsDevelopment())

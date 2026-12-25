@@ -28,5 +28,7 @@ namespace UniFind.Models
         [Display(Name = "Category")]
         public int CategoryId { get; set; }
         public Category? Category { get; set; }
+        // The student who found the item (set when a report is approved). Null for items the admin created.
+        public string? ReporterId { get; set; }
     }
 }

@@ -42,7 +42,7 @@ namespace UniFind.Controllers
 
             // Student: counts are limited to the logged-in user's own reports.
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var mine = _context.ItemReports.Where(r => r.UserId == userId);
+            var mine = _context.ItemReports.Where(r => r.UserId == userId && !r.HiddenByUser);
             vm.MyPending = await mine.CountAsync(r => r.Status == ReportStatus.Pending);
             vm.MyApproved = await mine.CountAsync(r => r.Status == ReportStatus.Approved);
             vm.MyRejected = await mine.CountAsync(r => r.Status == ReportStatus.Rejected);

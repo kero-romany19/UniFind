@@ -10,6 +10,7 @@ namespace UniFind.ViewModels
     public class ItemViewModels
     {
         public int Id { get; set; }
+        public string? ReporterId { get; set; }
         public bool IsLost { get; set; }
         public string Title { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
@@ -46,6 +47,7 @@ namespace UniFind.ViewModels
         public static ItemViewModels From(FoundItem i) => new()
         {
             Id = i.Id,
+            ReporterId = i.ReporterId,
             IsLost = false,
             Title = i.Title,
             Description = i.Description,
@@ -55,7 +57,7 @@ namespace UniFind.ViewModels
             ItemDate = i.DateFound,
             DateReported = i.DateReported,
             ImagePath = i.ImagePath,
-            Status = i.Status.ToString()
+            Status = i.Status.ToString(),
         };
     }
 

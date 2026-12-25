@@ -1,4 +1,5 @@
 ﻿@model UniFind.ViewModels.ItemViewModels
+@using System.Security.Claims
 @{
     ViewData["Title"] = Model.Title;
     var isAdmin = User.IsInRole("Admin");
@@ -81,6 +82,24 @@
                     </form>
                 </div>
             }
+            @if (!Model.IsLost && !isAdmin && Model.Status == "WaitingForOwner"
+     && !string.IsNullOrEmpty(Model.ReporterId)
+     && Model.ReporterId != User.FindFirstValue(ClaimTypes.NameIdentifier))
+            {
+                <div class="claim-box">
+                    <h2>Is this your item? Talk to the finder</h2>
+                    <button type="button" class="btn btn-outline-secondary" data-toggle-target="#messageForm">Message the finder</button>
+
+                    <form asp-controller="Messages" asp-action="Start" method="post" id="messageForm" data-once hidden class="mt-3">
+                        <input type="hidden" name="foundItemId" value="@Model.Id" />
+                        <label for="firstMessage" class="form-label">Your message</label>
+                        <textarea id="firstMessage" name="text" class="form-control" rows="3" maxlength="1000" required data-counter
+                                  placeholder="Describe something only the owner would know"></textarea>
+                        <small class="char-counter text-muted"></small>
+                        <div><button type="submit" class="btn btn-primary mt-2">Send message</button></div>
+                    </form>
+                </div>
+            }
 
             @if (isAdmin)
             {
@@ -88,6 +107,7 @@
                     <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
                     <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Delete</a>
                 </div>
+               
             }
         </div>
     </div>

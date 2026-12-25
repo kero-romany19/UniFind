@@ -42,5 +42,7 @@ namespace UniFind.Models
         [Required]
         public string UserId { get; set; } = string.Empty;
         public ApplicationUser? User { get; set; }
+        // True when the student removed this reviewed report from their own history. The admin still sees it.
+        public bool HiddenByUser { get; set; }
     }
 }

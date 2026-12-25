@@ -17,6 +17,8 @@ namespace UniFind.Data
         public DbSet<ItemReport> ItemReports => Set<ItemReport>();
         public DbSet<ItemClaim> ItemClaims => Set<ItemClaim>();
         public DbSet<LostItemLead> LostItemLeads => Set<LostItemLead>();
+        public DbSet<Conversation> Conversations => Set<Conversation>();
+        public DbSet<Message> Messages => Set<Message>();
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -52,12 +54,29 @@ namespace UniFind.Data
                 .WithMany().HasForeignKey(c => c.UserId)
                 .OnDelete(DeleteBehavior.Restrict);
             builder.Entity<LostItemLead>().HasOne(l => l.LostItem)
-    .WithMany().HasForeignKey(l => l.LostItemId)
-    .OnDelete(DeleteBehavior.Cascade);
+                .WithMany().HasForeignKey(l => l.LostItemId)
+                .OnDelete(DeleteBehavior.Cascade);
 
             builder.Entity<LostItemLead>().HasOne(l => l.User)
                 .WithMany().HasForeignKey(l => l.UserId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<Conversation>().HasOne(c => c.FoundItem)
+                .WithMany().HasForeignKey(c => c.FoundItemId)
+                .OnDelete(DeleteBehavior.Cascade);
+            builder.Entity<Conversation>().HasOne(c => c.Seeker)
+                .WithMany().HasForeignKey(c => c.SeekerId)
+                .OnDelete(DeleteBehavior.Restrict);
+            builder.Entity<Conversation>().HasOne(c => c.Finder)
+                .WithMany().HasForeignKey(c => c.FinderId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // One conversation per person per item.
+            builder.Entity<Conversation>().HasIndex(c => new { c.FoundItemId, c.SeekerId }).IsUnique();
+
+            builder.Entity<Message>().HasOne(m => m.Conversation)
+                .WithMany(c => c.Messages).HasForeignKey(m => m.ConversationId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

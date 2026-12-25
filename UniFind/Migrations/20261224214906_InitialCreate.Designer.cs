@@ -12,8 +12,8 @@ using UniFind.Data;
 namespace UniFind.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261221234236_InitialConnection")]
-    partial class InitialConnection
+    [Migration("20261224214906_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -249,6 +249,43 @@ namespace UniFind.Migrations
                     b.ToTable("Categories");
                 });
 
+            modelBuilder.Entity("UniFind.Models.Conversation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FinderId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("FoundItemId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("LastMessageAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("SeekerId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FinderId");
+
+                    b.HasIndex("SeekerId");
+
+                    b.HasIndex("FoundItemId", "SeekerId")
+                        .IsUnique();
+
+                    b.ToTable("Conversations");
+                });
+
             modelBuilder.Entity("UniFind.Models.FoundItem", b =>
                 {
                     b.Property<int>("Id")
@@ -278,6 +315,9 @@ namespace UniFind.Migrations
                         .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("ReporterId")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -342,6 +382,9 @@ namespace UniFind.Migrations
                         .IsRequired()
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
+
+                    b.Property<bool>("HiddenByUser")
+                        .HasColumnType("bit");
 
                     b.Property<string>("ImagePath")
                         .HasColumnType("nvarchar(max)");
@@ -476,6 +519,39 @@ namespace UniFind.Migrations
                     b.ToTable("LostItemLeads");
                 });
 
+            modelBuilder.Entity("UniFind.Models.Message", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ConversationId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("SenderId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("SentAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConversationId");
+
+                    b.ToTable("Messages");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -525,6 +601,33 @@ namespace UniFind.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("UniFind.Models.Conversation", b =>
+                {
+                    b.HasOne("UniFind.Models.ApplicationUser", "Finder")
+                        .WithMany()
+                        .HasForeignKey("FinderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("UniFind.Models.FoundItem", "FoundItem")
+                        .WithMany()
+                        .HasForeignKey("FoundItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("UniFind.Models.ApplicationUser", "Seeker")
+                        .WithMany()
+                        .HasForeignKey("SeekerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Finder");
+
+                    b.Navigation("FoundItem");
+
+                    b.Navigation("Seeker");
                 });
 
             modelBuilder.Entity("UniFind.Models.FoundItem", b =>
@@ -606,6 +709,17 @@ namespace UniFind.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("UniFind.Models.Message", b =>
+                {
+                    b.HasOne("UniFind.Models.Conversation", "Conversation")
+                        .WithMany("Messages")
+                        .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Conversation");
+                });
+
             modelBuilder.Entity("UniFind.Models.Category", b =>
                 {
                     b.Navigation("FoundItems");
@@ -613,6 +727,11 @@ namespace UniFind.Migrations
                     b.Navigation("ItemReports");
 
                     b.Navigation("LostItems");
+                });
+
+            modelBuilder.Entity("UniFind.Models.Conversation", b =>
+                {
+                    b.Navigation("Messages");
                 });
 #pragma warning restore 612, 618
         }

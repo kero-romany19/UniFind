@@ -1,0 +1,55 @@
+﻿@model IEnumerable<Conversation>
+@using System.Security.Claims
+@{
+    ViewData["Title"] = "Messages";
+    var me = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var isAdmin = User.IsInRole("Admin");
+    var unread = (Dictionary<int, int>)ViewBag.Unread;
+}
+<div class="container py-4">
+    <div class="page-head">
+        <div>
+            <h1>@(isAdmin ? "Conversations" : "Messages")</h1>
+            <p class="page-sub">@(isAdmin ? "All conversations between students (read-only)." : "Your conversations about found items.")</p>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            <h2>No conversations yet</h2>
+            <p>Open a found item that looks like yours and press "Message the finder".</p>
+            <a asp-controller="FoundItems" asp-action="Index" class="btn btn-primary">Browse found items</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-card">
+            <div class="table-responsive">
+                <table class="table uf-table align-middle mb-0">
+                    <thead><tr><th>Item</th><th>@(isAdmin ? "Between" : "With")</th><th>Last activity</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var c in Model)
+                        {
+                            var isParticipant = c.SeekerId == me || c.FinderId == me;
+                            var other = c.SeekerId == me ? c.Finder : c.Seeker;
+                            unread.TryGetValue(c.Id, out var count);
+                            <tr>
+                                <td class="fw-semibold">@c.FoundItem?.Title</td>
+                                <td>@(isParticipant ? other?.FullName : c.Seeker?.FullName + " and " + c.Finder?.FullName)</td>
+                                <td>@c.LastMessageAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</td>
+                                <td class="text-end">
+                                    @if (count > 0)
+                                    {
+                                        <span class="unread-pill me-2">@count new</span>
+                                    }
+                                    <a asp-action="Chat" asp-route-id="@c.Id" class="btn btn-sm btn-outline-secondary">@(isParticipant ? "Open" : "View")</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

@@ -126,7 +126,27 @@
             rows.forEach(row => { row.hidden = q !== '' && !row.textContent.toLowerCase().includes(q); });
         });
     });
+    // ---------- Chat: scroll to the newest message and refresh every 5 seconds ----------
+    const chatThread = document.getElementById('chatThread');
+    if (chatThread) {
+        const scrollDown = () => { chatThread.scrollTop = chatThread.scrollHeight; };
+        scrollDown();
 
+        setInterval(async () => {
+            if (document.hidden) return;                       // do nothing while the tab is in the background
+            try {
+                const res = await fetch(location.href);
+                if (!res.ok) return;
+                const html = await res.text();
+                const fresh = new DOMParser().parseFromString(html, 'text/html').getElementById('chatThread');
+                if (fresh && fresh.innerHTML !== chatThread.innerHTML) {
+                    const atBottom = chatThread.scrollHeight - chatThread.scrollTop - chatThread.clientHeight < 60;
+                    chatThread.innerHTML = fresh.innerHTML;
+                    if (atBottom) scrollDown();                    // do not yank the view if the user scrolled up
+                }
+            } catch (e) { /* ignore network errors, try again later */ }
+        }, 5000);
+    }
     // ---------- 7. Helpers ----------
     const today = new Date();
     const iso = today.getFullYear() + '-' +

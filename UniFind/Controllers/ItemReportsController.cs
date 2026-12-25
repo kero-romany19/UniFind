@@ -91,9 +91,39 @@ namespace UniFind.Controllers
             // The WHERE on UserId is what keeps a student from seeing anyone else's reports.
             var reports = await _context.ItemReports.AsNoTracking()
                 .Include(r => r.Category)
-                .Where(r => r.UserId == CurrentUserId)
-                .OrderByDescending(r => r.SubmittedAt).ToListAsync();
+                .Where(r => r.UserId == CurrentUserId && !r.HiddenByUser)
+                .OrderByDescending(r => r.SubmittedAt)
+                .ToListAsync();
             return View(reports);
+
+        }
+        // Student removes a report from their own history.
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> Remove(int id)
+        {
+            // The UserId condition guarantees a student can only touch their own reports.
+            var report = await _context.ItemReports.FirstOrDefaultAsync(r => r.Id == id && r.UserId == CurrentUserId);
+            if (report == null) return NotFound();
+
+            if (report.Status == ReportStatus.Pending)
+            {
+                // Withdraw: nobody reviewed it yet, so it is deleted completely, photo included.
+                var image = report.ImagePath;
+                _context.ItemReports.Remove(report);
+                await _context.SaveChangesAsync();
+                _images.DeletePrivate(image);
+                TempData["Success"] = "Your report was withdrawn.";
+            }
+            else
+            {
+                // Already reviewed: only hide it from the student's history. The admin keeps the record,
+                // and a published item is not affected.
+                report.HiddenByUser = true;
+                await _context.SaveChangesAsync();
+                TempData["Success"] = "The report was removed from your history.";
+            }
+
+            return RedirectToAction(nameof(MyReports));
         }
 
         // Owner or Admin only. Others get 404 so the report's existence is not revealed.
@@ -105,6 +135,7 @@ namespace UniFind.Controllers
                 .FirstOrDefaultAsync(r => r.Id == id);
             if (report == null) return NotFound();
             if (report.UserId != CurrentUserId && !User.IsInRole(AppRoles.Admin)) return NotFound();
+            if (report.HiddenByUser && !User.IsInRole(AppRoles.Admin)) return NotFound();
             return View(report);
         }
 
@@ -191,10 +222,11 @@ namespace UniFind.Controllers
                         Description = report.Description,
                         Location = report.Location,
                         CategoryId = report.CategoryId,
+                        ReporterId = report.UserId,
                         DateFound = report.OccurrenceDate,
                         DateReported = DateTime.UtcNow,
                         ImagePath = publicImage,
-                        Status = FoundItemStatus.WaitingForOwner
+                        Status = FoundItemStatus.WaitingForOwner,
                     });
                 }
                 await _context.SaveChangesAsync();

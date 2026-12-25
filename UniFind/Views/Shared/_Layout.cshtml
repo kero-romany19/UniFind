@@ -51,6 +51,7 @@
                                 <li class="nav-item"><a class="nav-link @Active("ItemReports", "ReportFound")" asp-controller="ItemReports" asp-action="ReportFound">Report found</a></li>
                                 <li class="nav-item"><a class="nav-link @Active("ItemReports", "MyReports")" asp-controller="ItemReports" asp-action="MyReports">My reports</a></li>
                             }
+                            <li class="nav-item"><a class="nav-link @Active("Messages")" asp-controller="Messages" asp-action="Inbox">@(isAdmin ? "Conversations" : "Messages")</a></li>
                         }
                     </ul>
                     <partial name="_LoginPartial" />

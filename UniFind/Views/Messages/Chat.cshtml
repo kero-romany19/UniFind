@@ -1,0 +1,56 @@
+﻿@model Conversation
+@using System.Security.Claims
+@{
+    ViewData["Title"] = "Conversation";
+    var me = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var isParticipant = Model.SeekerId == me || Model.FinderId == me;
+    var canSend = isParticipant && Model.FoundItem?.Status == FoundItemStatus.WaitingForOwner;
+    var other = Model.SeekerId == me ? Model.Finder : Model.Seeker;
+    var title = isParticipant ? other?.FullName : Model.Seeker?.FullName + " and " + Model.Finder?.FullName;
+}
+<div class="container py-4">
+    <a asp-action="Inbox" class="back-link">Back to messages</a>
+
+    <div class="chat-card">
+        <div class="chat-head">
+            <div>
+                <strong>@title</strong>
+                <div class="text-muted small">
+                    About:
+                    <a asp-controller="FoundItems" asp-action="Details" asp-route-id="@Model.FoundItemId">@Model.FoundItem?.Title</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-note">
+            Do not share ID numbers or passwords. Arrange the handover on campus and tell the admin.
+            An admin can review conversations if there is a complaint.
+        </div>
+
+        <div class="chat-thread" id="chatThread">
+            @foreach (var m in Model.Messages)
+            {
+                <div class="bubble @(m.SenderId == me ? "mine" : "")">
+                    <span class="bubble-text">@m.Text</span>
+                    <time>@m.SentAt.ToLocalTime().ToString("dd MMM, HH:mm")</time>
+                </div>
+            }
+        </div>
+
+        @if (canSend)
+        {
+            <form asp-action="Send" asp-route-id="@Model.Id" method="post" class="chat-form" data-once>
+                <textarea name="text" class="form-control" rows="2" maxlength="1000" placeholder="Write a message" required></textarea>
+                <button type="submit" class="btn btn-primary">Send</button>
+            </form>
+        }
+        else if (isParticipant)
+        {
+            <div class="chat-note">This conversation is closed because the item is no longer waiting for its owner.</div>
+        }
+        else
+        {
+            <div class="chat-note">You are viewing this conversation as an admin (read-only).</div>
+        }
+    </div>
+</div>

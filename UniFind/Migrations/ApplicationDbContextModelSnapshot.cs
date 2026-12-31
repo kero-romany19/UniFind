@@ -22,6 +22,25 @@ namespace UniFind.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("FriendlyName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Xml")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("DataProtectionKeys");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
                     b.Property<string>("Id")
@@ -243,7 +262,7 @@ namespace UniFind.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Categories", (string)null);
+                    b.ToTable("Categories");
                 });
 
             modelBuilder.Entity("UniFind.Models.Conversation", b =>
@@ -280,7 +299,7 @@ namespace UniFind.Migrations
                     b.HasIndex("FoundItemId", "SeekerId")
                         .IsUnique();
 
-                    b.ToTable("Conversations", (string)null);
+                    b.ToTable("Conversations");
                 });
 
             modelBuilder.Entity("UniFind.Models.FoundItem", b =>
@@ -329,7 +348,7 @@ namespace UniFind.Migrations
 
                     b.HasIndex("CategoryId");
 
-                    b.ToTable("FoundItems", (string)null);
+                    b.ToTable("FoundItems");
                 });
 
             modelBuilder.Entity("UniFind.Models.ItemClaim", b =>
@@ -361,7 +380,7 @@ namespace UniFind.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("ItemClaims", (string)null);
+                    b.ToTable("ItemClaims");
                 });
 
             modelBuilder.Entity("UniFind.Models.ItemReport", b =>
@@ -430,7 +449,7 @@ namespace UniFind.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("ItemReports", (string)null);
+                    b.ToTable("ItemReports");
                 });
 
             modelBuilder.Entity("UniFind.Models.LostItem", b =>
@@ -476,7 +495,7 @@ namespace UniFind.Migrations
 
                     b.HasIndex("CategoryId");
 
-                    b.ToTable("LostItems", (string)null);
+                    b.ToTable("LostItems");
                 });
 
             modelBuilder.Entity("UniFind.Models.LostItemLead", b =>
@@ -513,7 +532,7 @@ namespace UniFind.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("LostItemLeads", (string)null);
+                    b.ToTable("LostItemLeads");
                 });
 
             modelBuilder.Entity("UniFind.Models.Message", b =>
@@ -546,7 +565,7 @@ namespace UniFind.Migrations
 
                     b.HasIndex("ConversationId");
 
-                    b.ToTable("Messages", (string)null);
+                    b.ToTable("Messages");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
